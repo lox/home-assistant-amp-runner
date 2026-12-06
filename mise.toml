@@ -1,0 +1,4 @@
+# Tools for CI (.buildkite/pipeline.yml) and local `./amp_runner/test.sh`.
+[tools]
+ruby = "3.4"
+shellcheck = "0.11.0"
