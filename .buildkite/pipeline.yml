@@ -1,7 +1,7 @@
 agents:
   queue: default
 
-# Attach the hosted cache volume; mise keeps ruby and shellcheck there.
+# Attach the hosted cache volume; mise keeps the mise.toml tools there.
 cache: ".buildkite/cache-volume"
 
 steps:
@@ -9,7 +9,7 @@ steps:
     key: validate
     plugins:
       - mise#v1.1.6: ~
-    command: mise exec ruby@3.4 shellcheck@0.11.0 -- ./amp_runner/test.sh
+    command: ./amp_runner/test.sh
     timeout_in_minutes: 5
 
   # Each architecture builds natively. Pull requests only build amd64 and push nothing.
