@@ -22,7 +22,7 @@ steps:
     key: build-aarch64
     if: build.branch == "main" && build.pull_request.id == null
     agents:
-      queue: arm64
+      queue: linux-arm64-small
     command: .buildkite/build-image aarch64
     timeout_in_minutes: 20
 
