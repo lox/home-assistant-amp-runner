@@ -1,0 +1,36 @@
+agents:
+  queue: default
+
+# Attach the hosted cache volume; mise keeps ruby and shellcheck there.
+cache: ".buildkite/cache-volume"
+
+steps:
+  - label: ":house: Validate"
+    key: validate
+    plugins:
+      - mise#v1.1.6: ~
+    command: mise exec ruby@3.4 shellcheck@0.11.0 -- ./amp_runner/test.sh
+    timeout_in_minutes: 5
+
+  # Each architecture builds natively. Pull requests only build amd64 and push nothing.
+  - label: ":docker: Build amd64 image"
+    key: build-amd64
+    command: .buildkite/build-image amd64
+    timeout_in_minutes: 20
+
+  - label: ":docker: Build aarch64 image"
+    key: build-aarch64
+    if: build.branch == "main" && build.pull_request.id == null
+    agents:
+      queue: arm64
+    command: .buildkite/build-image aarch64
+    timeout_in_minutes: 20
+
+  - label: ":package: Publish multi-arch image"
+    key: publish
+    depends_on: [validate, build-amd64, build-aarch64]
+    if: build.branch == "main" && build.pull_request.id == null
+    command: .buildkite/publish-image
+    concurrency: 1
+    concurrency_group: home-assistant-amp-runner-publish
+    timeout_in_minutes: 10
